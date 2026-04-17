@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DataGuard Lite</title>
+    <style>
+        body {
+            background: black;
+            color: lime;
+            font-family: monospace;
+            text-align: center;
+        }
+
+        h1 {
+            color: red;
+        }
+
+        .box {
+            border: 2px solid lime;
+            padding: 20px;
+            margin: 20px;
+            border-radius: 10px;
+        }
+
+        input {
+            padding: 8px;
+            margin: 5px;
+            width: 200px;
+        }
+
+        button {
+            padding: 8px 15px;
+            cursor: pointer;
+        }
+
+        .alert {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🛡️ DataGuard Lite</h1>
+
+<div class="box">
+    <h2>Status: <span id="status">Starting...</span></h2>
+</div>
+
+<div class="box">
+    <h2>🚨 Live Alerts</h2>
+    <ul id="alerts"></ul>
+</div>
+
+<div class="box">
+    <h2>🔍 Check Your Data</h2>
+
+    <input type="text" id="email" placeholder="Enter Email"><br>
+    <input type="password" id="password" placeholder="Enter Password"><br>
+
+    <button onclick="checkData()">Check</button>
+
+    <h3 id="result"></h3>
+</div>
+
+<script>
+// -------- ALERTS --------
+async function loadAlerts() {
+    try {
+        let res = await fetch("/alerts");
+        let data = await res.json();
+
+        let list = document.getElementById("alerts");
+        list.innerHTML = "";
+
+        data.alerts.forEach(alert => {
+            let li = document.createElement("li");
+            li.innerText = alert;
+            li.className = "alert";
+            list.appendChild(li);
+        });
+
+        document.getElementById("status").innerText = "Monitoring Active";
+    } catch (error) {
+        document.getElementById("status").innerText = "Server Error";
+    }
+}
+
+setInterval(loadAlerts, 2000);
+loadAlerts();
+
+// -------- CHECK DATA --------
+async function checkData() {
+    let email = document.getElementById("email").value;
+    let password = document.getElementById("password").value;
+
+    let res = await fetch("/check", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ email, password })
+    });
+
+    let data = await res.json();
+    document.getElementById("result").innerText = data.message;
+}
+</script>
+
+</body>
+</html>
